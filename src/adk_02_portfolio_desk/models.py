@@ -36,6 +36,9 @@ class TradeEntry(_Output):
             notional=trade.notional,
         )
 
+    def to_trade(self) -> Trade:
+        return Trade(self.ticker, self.side, self.quantity, self.price)
+
 
 class PositionEntry(_Output):
     ticker: str
