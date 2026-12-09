@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any
 
 from google.adk.events import Event
@@ -73,6 +74,15 @@ def append_in_place(ticker: str, tool_context: ToolContext) -> dict[str, bool]:
     return {"ok": True}
 
 
+def append_decimal_in_place(ticker: str, tool_context: ToolContext) -> dict[str, bool]:
+    """Adds a position with a Decimal cost by mutating the portfolio in place."""
+    portfolio = tool_context.state[PORTFOLIO_KEY]
+    portfolio["positions"].append(
+        {"ticker": ticker, "quantity": 1, "cost": Decimal("1.00")}
+    )
+    return {"ok": True}
+
+
 def positions_seen(events: list[Event]) -> list[str]:
     (response,) = [
         r
@@ -106,3 +116,27 @@ async def test_in_place_mutation_persists_across_turns(
 
     assert same_turn == ["PETR4", "VALE3"]
     assert next_turn == ["PETR4", "VALE3"]
+
+
+async def test_non_json_in_place_mutation_lasts_only_the_current_turn(
+    session_service: BaseSessionService,
+) -> None:
+    runner = scripted_runner(
+        trades(PETR4_BUY),
+        done(),
+        calls("append_decimal_in_place", {"ticker": "VALE3"}),
+        calls("get_positions", {}),
+        done(),
+        calls("get_positions", {}),
+        done(),
+        session_service=session_service,
+        tools=(record_trade, append_decimal_in_place, get_positions),
+    )
+    session_id = await new_session(runner)
+    await send(runner, session_id)
+
+    same_turn = positions_seen(await send(runner, session_id))
+    next_turn = positions_seen(await send(runner, session_id))
+
+    assert same_turn == ["PETR4", "VALE3"]
+    assert next_turn == ["PETR4"]

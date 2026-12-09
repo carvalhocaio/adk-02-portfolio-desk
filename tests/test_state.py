@@ -118,3 +118,11 @@ def test_in_place_mutation_reaches_the_delta() -> None:
 
     assert state.has_delta()
     assert state.to_dict()[PORTFOLIO_KEY]["positions"] == [{"ticker": "PETR4"}]
+
+
+def test_in_place_mutation_with_a_non_json_value_never_reaches_the_delta() -> None:
+    state = State(value={PORTFOLIO_KEY: {"positions": []}}, delta={})
+
+    state[PORTFOLIO_KEY]["positions"].append({"cost": Decimal("1.00")})
+
+    assert not state.has_delta()
