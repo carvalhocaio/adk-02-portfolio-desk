@@ -1,15 +1,9 @@
-from collections.abc import AsyncIterator
 from decimal import Decimal
-from pathlib import Path
 from typing import Any
 
 import pytest
 from google.adk.events import Event
-from google.adk.sessions import (
-    BaseSessionService,
-    DatabaseSessionService,
-    InMemorySessionService,
-)
+from google.adk.sessions import BaseSessionService
 from google.genai import types
 
 from adk_02_portfolio_desk.domain import (
@@ -98,18 +92,6 @@ def test_history_with_a_missing_buy_cannot_be_rebuilt() -> None:
 
     with pytest.raises(InsufficientPositionError):
         rebuild_portfolio(events)
-
-
-@pytest.fixture(params=["in_memory", "sqlite"])
-async def session_service(
-    request: pytest.FixtureRequest, tmp_path: Path
-) -> AsyncIterator[BaseSessionService]:
-    if request.param == "in_memory":
-        yield InMemorySessionService()
-        return
-    service = DatabaseSessionService(db_url=f"sqlite+aiosqlite:///{tmp_path}/s.db")
-    yield service
-    await service.close()
 
 
 def call_args(trade: Trade) -> dict[str, Any]:

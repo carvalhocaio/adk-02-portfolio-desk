@@ -102,9 +102,10 @@ def test_corrupted_state_fails_loudly() -> None:
         load_portfolio(state)
 
 
-def test_in_place_mutation_never_reaches_the_delta() -> None:
+def test_in_place_mutation_reaches_the_delta() -> None:
     state = State(value={PORTFOLIO_KEY: {"positions": []}}, delta={})
 
     state[PORTFOLIO_KEY]["positions"].append({"ticker": "PETR4"})
 
-    assert not state.has_delta()
+    assert state.has_delta()
+    assert state.to_dict()[PORTFOLIO_KEY]["positions"] == [{"ticker": "PETR4"}]

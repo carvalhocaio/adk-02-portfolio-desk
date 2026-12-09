@@ -1,4 +1,4 @@
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable, Sequence
 from typing import Any
 
 from google.adk.agents import LlmAgent
@@ -24,11 +24,14 @@ class ScriptedLlm(BaseLlm):
         yield LlmResponse(content=types.Content(role="model", parts=self.turns.pop(0)))
 
 
-def trades(*args: dict[str, Any]) -> list[types.Part]:
+def calls(name: str, *args: dict[str, Any]) -> list[types.Part]:
     return [
-        types.Part(function_call=types.FunctionCall(name="record_trade", args=a))
-        for a in args
+        types.Part(function_call=types.FunctionCall(name=name, args=a)) for a in args
     ]
+
+
+def trades(*args: dict[str, Any]) -> list[types.Part]:
+    return calls("record_trade", *args)
 
 
 def done() -> list[types.Part]:
@@ -36,12 +39,14 @@ def done() -> list[types.Part]:
 
 
 def scripted_runner(
-    *turns: list[types.Part], session_service: BaseSessionService | None = None
+    *turns: list[types.Part],
+    session_service: BaseSessionService | None = None,
+    tools: Sequence[Callable[..., Any]] = (record_trade,),
 ) -> Runner:
     agent = LlmAgent(
         name="portfolio_desk_probe",
         model=ScriptedLlm(model="scripted", turns=list(turns)),
-        tools=[record_trade],
+        tools=list(tools),
         on_tool_error_callback=report_tool_error,
     )
     return Runner(
