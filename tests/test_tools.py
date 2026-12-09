@@ -95,10 +95,10 @@ def test_record_trade_coerces_raw_model_arguments() -> None:
 
 @pytest.mark.parametrize(
     ("side", "quantity", "field"),
-    [("hold", 100, "side"), ("buy", 100.5, "quantity")],
+    [("hold", 100, "side"), ("buy", 100.5, "quantity"), ("buy", True, "quantity")],
 )
 def test_record_trade_rejects_malformed_arguments(
-    side: str, quantity: float, field: str
+    side: str, quantity: float | bool, field: str
 ) -> None:
     with pytest.raises(InvalidTradeError, match=f"^{field}: "):
         record_trade(

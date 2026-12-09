@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_UP, Decimal, localcontext
 
 from adk_02_portfolio_desk.domain import (
     Portfolio,
@@ -65,3 +65,17 @@ def test_classifier_is_injectable() -> None:
     (exposure,) = exposure_by_sector(portfolio, classify=lambda _: Sector.RETAIL)
 
     assert exposure.sector is Sector.RETAIL
+
+
+def test_weights_use_half_even_rounding_regardless_of_context() -> None:
+    portfolio = portfolio_of(
+        Position("PETR4", 1, Decimal("1.005")),
+        Position("VALE3", 1, Decimal("98.995")),
+    )
+
+    with localcontext() as ctx:
+        ctx.rounding = ROUND_UP
+        exposures = exposure_by_sector(portfolio)
+
+    by_sector = {e.sector: e.weight_percent for e in exposures}
+    assert by_sector[Sector.OIL_AND_GAS] == Decimal("1.00")

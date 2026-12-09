@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal
 
-from .errors import InsufficientPositionError
+from .errors import InsufficientPositionError, PortfolioError
 from .trade import Side, Trade
 
 CENT = Decimal("0.01")
@@ -16,6 +16,16 @@ class Position:
     ticker: str
     quantity: int
     cost: Decimal
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.quantity, bool)
+            or not isinstance(self.quantity, int)
+            or self.quantity <= 0
+        ):
+            raise PortfolioError("position quantity must be a positive integer")
+        if not self.cost.is_finite() or self.cost < 0:
+            raise PortfolioError("position cost must be non-negative")
 
     @property
     def average_price(self) -> Decimal:

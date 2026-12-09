@@ -26,8 +26,12 @@ class Trade:
             raise InvalidTradeError(f"side must be a Side, got {self.side!r}")
         if not TICKER_PATTERN.fullmatch(self.ticker):
             raise InvalidTradeError(f"'{self.ticker}' is not a B3 ticker")
-        if self.quantity <= 0:
-            raise InvalidTradeError("quantity must be positive")
+        if (
+            isinstance(self.quantity, bool)
+            or not isinstance(self.quantity, int)
+            or self.quantity <= 0
+        ):
+            raise InvalidTradeError("quantity must be a positive integer")
         if not self.price.is_finite() or self.price <= 0:
             raise InvalidTradeError("price must be a positive amount")
         if _decimal_places(self.price) > PRICE_MAX_DECIMAL_PLACES:

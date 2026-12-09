@@ -2,7 +2,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
 
-from .portfolio import CENT, Portfolio, Position
+from .portfolio import Portfolio, Position, to_cents
 from .sectors import Sector, SectorClassifier, sector_of
 
 ONE_HUNDRED = Decimal(100)
@@ -40,6 +40,6 @@ def _summarize(
     return SectorExposure(
         sector=sector,
         cost=cost,
-        weight_percent=(cost / total * ONE_HUNDRED).quantize(CENT),
+        weight_percent=to_cents(cost / total * ONE_HUNDRED),
         tickers=tuple(position.ticker for position in positions),
     )

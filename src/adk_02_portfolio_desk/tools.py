@@ -3,7 +3,7 @@ from functools import reduce
 from typing import Annotated
 
 from google.adk.tools import ToolContext
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from .domain import InvalidTradeError, Portfolio, Side, Trade
 from .models import ExposureReport, PortfolioReport, ScenarioReport, TradeReceipt
@@ -38,6 +38,13 @@ class _TradeArgs(BaseModel):
     side: Side
     quantity: int
     price: Decimal
+
+    @field_validator("quantity", mode="before")
+    @classmethod
+    def _reject_bool_quantity(cls, value: object) -> object:
+        if isinstance(value, bool):
+            raise ValueError("Input should be a valid integer, got boolean")
+        return value
 
 
 def record_trade(

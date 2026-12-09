@@ -47,3 +47,8 @@ def test_accepts_trailing_zeros_beyond_cents() -> None:
 def test_rejects_a_plain_string_side() -> None:
     with pytest.raises(InvalidTradeError, match="side must be a Side"):
         Trade("PETR4", cast(Side, "buy"), 1, Decimal("10"))
+
+
+def test_rejects_boolean_quantity() -> None:
+    with pytest.raises(InvalidTradeError, match="quantity"):
+        Trade("PETR4", Side.BUY, cast(int, True), Decimal("10"))

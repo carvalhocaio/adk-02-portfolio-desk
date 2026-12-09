@@ -1,10 +1,12 @@
 from decimal import Decimal
+from typing import cast
 
 import pytest
 
 from adk_02_portfolio_desk.domain import (
     InsufficientPositionError,
     Portfolio,
+    PortfolioError,
     Position,
     Side,
     Trade,
@@ -104,3 +106,12 @@ def test_selling_more_than_held_is_rejected() -> None:
 def test_selling_an_unheld_ticker_is_rejected() -> None:
     with pytest.raises(InsufficientPositionError, match="no position in PETR4"):
         Portfolio().apply(sell("PETR4", 1, "40"))
+
+
+@pytest.mark.parametrize(
+    ("quantity", "cost"),
+    [(0, "10.00"), (-1, "10.00"), (True, "10.00"), (1, "-0.01"), (1, "NaN")],
+)
+def test_rejects_invalid_position_invariants(quantity: int, cost: str) -> None:
+    with pytest.raises(PortfolioError):
+        Position("PETR4", cast(int, quantity), Decimal(cost))

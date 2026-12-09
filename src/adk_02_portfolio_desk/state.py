@@ -1,7 +1,7 @@
 from decimal import Decimal
-from typing import Any, Protocol
+from typing import Annotated, Any, Protocol
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from .domain import Portfolio, Position, Side, Trade
 
@@ -22,11 +22,20 @@ class _Record(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+def _reject_bool(value: object) -> object:
+    if isinstance(value, bool):
+        raise ValueError("Input should be a valid integer, got boolean")
+    return value
+
+
+PositiveInt = Annotated[int, BeforeValidator(_reject_bool), Field(gt=0)]
+
+
 class TradeRecord(_Record):
-    ticker: str
+    ticker: str = Field(min_length=1)
     side: Side
-    quantity: int
-    price: Decimal
+    quantity: PositiveInt
+    price: Decimal = Field(gt=0)
 
     @classmethod
     def of(cls, trade: Trade) -> "TradeRecord":
@@ -42,9 +51,9 @@ class TradeRecord(_Record):
 
 
 class PositionRecord(_Record):
-    ticker: str
-    quantity: int
-    cost: Decimal
+    ticker: str = Field(min_length=1)
+    quantity: PositiveInt
+    cost: Decimal = Field(ge=0)
 
 
 class PortfolioRecord(_Record):

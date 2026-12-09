@@ -95,8 +95,17 @@ def test_recorded_trades_live_in_temp_scope() -> None:
     assert load_recorded_trades(state) == trades
 
 
-def test_corrupted_state_fails_loudly() -> None:
-    state = State(value={PORTFOLIO_KEY: {"positions": [{"ticker": "PETR4"}]}}, delta={})
+@pytest.mark.parametrize(
+    "raw_portfolio",
+    [
+        {"positions": [{"ticker": "PETR4"}]},
+        {"positions": [{"ticker": "PETR4", "quantity": 0, "cost": "10.00"}]},
+        {"positions": [{"ticker": "PETR4", "quantity": True, "cost": "10.00"}]},
+        {"positions": [{"ticker": "PETR4", "quantity": 1, "cost": "-1.00"}]},
+    ],
+)
+def test_corrupted_state_fails_loudly(raw_portfolio: dict[str, object]) -> None:
+    state = State(value={PORTFOLIO_KEY: raw_portfolio}, delta={})
 
     with pytest.raises(ValidationError):
         load_portfolio(state)
