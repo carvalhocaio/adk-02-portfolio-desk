@@ -3,8 +3,10 @@ AGENT_DIR := $(AGENTS_DIR)/adk_02_portfolio_desk
 SESSIONS_DIR := .sessions
 SESSION_DB_URL ?= sqlite+aiosqlite:///./$(SESSIONS_DIR)/portfolio_desk.db
 SESSION_FLAGS := --session_service_uri "$(SESSION_DB_URL)"
+POSTGRES_URL := postgresql+asyncpg://postgres:postgres@localhost:5432
+TEST_POSTGRES_URL ?= $(POSTGRES_URL)/postgres
 
-.PHONY: help sync install hooks hooks-run run web api test lint lint-fix format format-check audit ci check clean
+.PHONY: help sync install hooks hooks-run run web api db-up db-down test test-postgres lint lint-fix format format-check audit ci check clean
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -32,8 +34,17 @@ web: | $(SESSIONS_DIR) ## Starts the ADK dev UI on localhost, persisting session
 api: | $(SESSIONS_DIR) ## Starts the ADK API server on localhost, persisting sessions
 	uv run adk api_server $(SESSION_FLAGS) $(AGENT_DIR)
 
+db-up: ## Starts PostgreSQL in Docker for sessions and tests
+	docker compose up -d --wait postgres
+
+db-down: ## Stops PostgreSQL and removes its container
+	docker compose down
+
 test: ## Runs the test suite with pytest
 	uv run pytest
+
+test-postgres: ## Runs the test suite including PostgreSQL sessions (requires make db-up)
+	PORTFOLIO_DESK_TEST_POSTGRES_URL="$(TEST_POSTGRES_URL)" uv run pytest
 
 lint: ## Checks code with ruff
 	uv run ruff check .

@@ -58,7 +58,7 @@ line-ending = "auto"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-q"
+addopts = "-q -rs"
 asyncio_mode = "auto"
 filterwarnings = [
     "ignore:\\[EXPERIMENTAL\\] feature .*:UserWarning",

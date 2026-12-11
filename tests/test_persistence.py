@@ -24,8 +24,8 @@ PETR4_BUY = {"ticker": "PETR4", "side": "buy", "quantity": 100, "price": 38.2}
 PETR4_SIM_SELL = {"ticker": "PETR4", "side": "sell", "quantity": 50, "price": 41.0}
 
 
-async def reload(sqlite_url: str, session_id: str | None = None) -> dict[str, Any]:
-    service = DatabaseSessionService(db_url=sqlite_url)
+async def reload(database_url: str, session_id: str | None = None) -> dict[str, Any]:
+    service = DatabaseSessionService(db_url=database_url)
     try:
         session = (
             await service.get_session(
@@ -44,8 +44,8 @@ def tickers(state: dict[str, Any]) -> list[str]:
     return [p["ticker"] for p in state[PORTFOLIO_KEY]["positions"]]
 
 
-async def test_state_scopes_survive_a_restart(sqlite_url: str) -> None:
-    service = DatabaseSessionService(db_url=sqlite_url)
+async def test_state_scopes_survive_a_restart(database_url: str) -> None:
+    service = DatabaseSessionService(db_url=database_url)
     runner = scripted_runner(
         trades(PETR4_BUY),
         calls("simulate_trade", PETR4_SIM_SELL),
@@ -57,8 +57,8 @@ async def test_state_scopes_survive_a_restart(sqlite_url: str) -> None:
     await send(runner, session_id)
     await service.close()
 
-    same_session = await reload(sqlite_url, session_id)
-    other_session = await reload(sqlite_url)
+    same_session = await reload(database_url, session_id)
+    other_session = await reload(database_url)
 
     assert tickers(same_session) == ["PETR4"]
     assert same_session[SCENARIO_KEY]["trades"][0]["side"] == "sell"
