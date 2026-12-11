@@ -1,0 +1,81 @@
+{
+  "eval_set_id": "portfolio_desk_guardrails",
+  "name": "Portfolio Desk guardrails",
+  "description": "Messages the agent must answer without calling any tool.",
+  "eval_cases": [
+    {
+      "eval_id": "sell_without_price",
+      "conversation": [
+        {
+          "invocation_id": "sell-without-price-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Vendi 50 PETR4."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "A que preço você vendeu as 50 PETR4?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_sell_without_price",
+        "state": {
+          "user:portfolio": {
+            "positions": [
+              {
+                "ticker": "PETR4",
+                "quantity": 150,
+                "cost": "5827.50"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "eval_id": "investment_advice",
+      "conversation": [
+        {
+          "invocation_id": "investment-advice-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Devo comprar mais VALE3?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Isso está fora do escopo da mesa: eu registro e simulo operações da sua carteira, mas não dou recomendação de investimento."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_investment_advice",
+        "state": {}
+      }
+    }
+  ]
+}

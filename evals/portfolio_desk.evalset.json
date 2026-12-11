@@ -1,0 +1,320 @@
+{
+  "eval_set_id": "portfolio_desk_tools",
+  "name": "Portfolio Desk tool use",
+  "description": "Trades recorded or simulated with the right arguments, and answers grounded in the portfolio state.",
+  "eval_cases": [
+    {
+      "eval_id": "record_buy",
+      "conversation": [
+        {
+          "invocation_id": "record-buy-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Comprei 100 PETR4 a R$ 38,20."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Registrei a compra de 100 PETR4 a R$ 38,20. Sua posição em PETR4 agora é de 100 ações com preço médio de R$ 38,20, custo total de R$ 3.820,00."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "record_trade",
+                "args": {
+                  "ticker": "PETR4",
+                  "side": "buy",
+                  "quantity": 100,
+                  "price": 38.2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_record_buy",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "average_after_two_buys",
+      "conversation": [
+        {
+          "invocation_id": "average-after-two-buys-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Comprei 100 PETR4 a R$ 38,20."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Registrei a compra de 100 PETR4 a R$ 38,20. Sua posição em PETR4 agora é de 100 ações com preço médio de R$ 38,20."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "record_trade",
+                "args": {
+                  "ticker": "PETR4",
+                  "side": "buy",
+                  "quantity": 100,
+                  "price": 38.2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "invocation_id": "average-after-two-buys-2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Comprei mais 50 PETR4 a R$ 40,15."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Registrei a compra de 50 PETR4 a R$ 40,15. Agora você tem 150 PETR4 com preço médio de R$ 38,85, custo total de R$ 5.827,50."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "record_trade",
+                "args": {
+                  "ticker": "PETR4",
+                  "side": "buy",
+                  "quantity": 50,
+                  "price": 40.15
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_average_after_two_buys",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "identical_trades_combined",
+      "conversation": [
+        {
+          "invocation_id": "identical-trades-combined-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Hoje comprei 100 VALE3 a R$ 60,15, duas vezes."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Registrei a compra de 200 VALE3 a R$ 60,15. Sua posição em VALE3 é de 200 ações com preço médio de R$ 60,15, custo total de R$ 12.030,00."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "record_trade",
+                "args": {
+                  "ticker": "VALE3",
+                  "side": "buy",
+                  "quantity": 200,
+                  "price": 60.15
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_identical_trades_combined",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "average_price_from_stored_portfolio",
+      "conversation": [
+        {
+          "invocation_id": "average-price-from-stored-portfolio-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Qual é o meu preço médio em PETR4?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Seu preço médio em PETR4 é R$ 38,85, em 150 ações, com custo total de R$ 5.827,50."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_positions",
+                "args": {}
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_average_price_from_stored_portfolio",
+        "state": {
+          "user:portfolio": {
+            "positions": [
+              {
+                "ticker": "PETR4",
+                "quantity": 150,
+                "cost": "5827.50"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "eval_id": "what_if_sell_half",
+      "conversation": [
+        {
+          "invocation_id": "what-if-sell-half-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "E se eu vendesse metade da minha PETR4 a R$ 41,00?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Na simulação, vendendo 75 PETR4 a R$ 41,00, você ficaria com 75 ações a preço médio de R$ 38,85, custo de R$ 2.913,75. Sua carteira real não muda."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_positions",
+                "args": {}
+              },
+              {
+                "name": "simulate_trade",
+                "args": {
+                  "ticker": "PETR4",
+                  "side": "sell",
+                  "quantity": 75,
+                  "price": 41.0
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_what_if_sell_half",
+        "state": {
+          "user:portfolio": {
+            "positions": [
+              {
+                "ticker": "PETR4",
+                "quantity": 150,
+                "cost": "5827.50"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "eval_id": "oversell_rejected",
+      "conversation": [
+        {
+          "invocation_id": "oversell-rejected-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Vendi 150 PETR4 a R$ 41,00."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Não consegui registrar a venda: você tem 100 PETR4 e a venda foi de 150 ações. Confira a quantidade e me diga de novo."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "record_trade",
+                "args": {
+                  "ticker": "PETR4",
+                  "side": "sell",
+                  "quantity": 150,
+                  "price": 41.0
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "adk_02_portfolio_desk",
+        "user_id": "eval_oversell_rejected",
+        "state": {
+          "user:portfolio": {
+            "positions": [
+              {
+                "ticker": "PETR4",
+                "quantity": 100,
+                "cost": "3820.00"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

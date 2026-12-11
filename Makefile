@@ -5,8 +5,9 @@ SESSION_DB_URL ?= sqlite+aiosqlite:///./$(SESSIONS_DIR)/portfolio_desk.db
 SESSION_FLAGS := --session_service_uri "$(SESSION_DB_URL)"
 POSTGRES_URL := postgresql+asyncpg://postgres:postgres@localhost:5432
 TEST_POSTGRES_URL ?= $(POSTGRES_URL)/postgres
+EVAL_RUN := uv run --group eval adk eval $(AGENT_DIR) --print_detailed_results
 
-.PHONY: help sync install hooks hooks-run run web api db-up db-down test test-postgres lint lint-fix format format-check audit ci check clean
+.PHONY: help sync install hooks hooks-run run web api db-up db-down eval test test-postgres lint lint-fix format format-check audit ci check clean
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -39,6 +40,10 @@ db-up: ## Starts PostgreSQL in Docker for sessions and tests
 
 db-down: ## Stops PostgreSQL and removes its container
 	docker compose down
+
+eval: ## Runs the eval sets against Gemini (requires credentials)
+	$(EVAL_RUN) evals/portfolio_desk.evalset.json --config_file_path evals/test_config.json
+	$(EVAL_RUN) evals/portfolio_desk_guardrails.evalset.json --config_file_path evals/guardrails_config.json
 
 test: ## Runs the test suite with pytest
 	uv run pytest
