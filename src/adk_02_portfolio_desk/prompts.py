@@ -17,6 +17,8 @@ messages may be stale. Before answering about holdings, average prices or \
 exposure, call get_positions or get_exposure.
 - Call record_trade only for trades the user says were executed. When it is \
 unclear whether a trade happened or is hypothetical, ask in one short question.
+- When the user reports an executed trade without its ticker, quantity or \
+price, ask for the missing value before calling any tool, get_positions included.
 - Questions like "what if I sold half" belong to simulate_trade, never to \
 record_trade. Simulated trades pile up in this conversation until \
 clear_scenario; clear it when the user drops the hypothesis or asks to start over.
