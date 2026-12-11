@@ -1,7 +1,7 @@
 from decimal import Decimal
-from typing import Self
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, PlainSerializer
 
 from .domain import (
     Portfolio,
@@ -14,6 +14,10 @@ from .domain import (
     sector_of,
 )
 
+# Tool results go to the model as JSON, and the Gemini client serializes them
+# with json.dumps after a Python-mode dump, which keeps Decimal as is.
+Amount = Annotated[Decimal, PlainSerializer(str, return_type=str)]
+
 
 class _Output(BaseModel):
     model_config = ConfigDict(frozen=True)
@@ -23,8 +27,8 @@ class TradeEntry(_Output):
     ticker: str
     side: Side
     quantity: int
-    price: Decimal
-    notional: Decimal
+    price: Amount
+    notional: Amount
 
     @classmethod
     def of(cls, trade: Trade) -> Self:
@@ -44,8 +48,8 @@ class PositionEntry(_Output):
     ticker: str
     sector: Sector
     quantity: int
-    average_price: Decimal
-    cost: Decimal
+    average_price: Amount
+    cost: Amount
 
     @classmethod
     def of(cls, position: Position) -> Self:
@@ -60,7 +64,7 @@ class PositionEntry(_Output):
 
 class PortfolioReport(_Output):
     positions: list[PositionEntry]
-    total_cost: Decimal
+    total_cost: Amount
 
     @classmethod
     def of(cls, portfolio: Portfolio) -> Self:
@@ -72,8 +76,8 @@ class PortfolioReport(_Output):
 
 class SectorEntry(_Output):
     sector: Sector
-    cost: Decimal
-    weight_percent: Decimal
+    cost: Amount
+    weight_percent: Amount
     tickers: list[str]
 
     @classmethod
@@ -87,7 +91,7 @@ class SectorEntry(_Output):
 
 
 class ExposureReport(_Output):
-    total_cost: Decimal
+    total_cost: Amount
     sectors: list[SectorEntry]
 
     @classmethod
