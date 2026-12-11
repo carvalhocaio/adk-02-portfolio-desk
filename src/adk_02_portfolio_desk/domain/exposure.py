@@ -2,7 +2,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
 
-from .portfolio import Portfolio, Position, to_cents
+from .money import to_cents
+from .portfolio import Portfolio, Position
 from .sectors import Sector, SectorClassifier, sector_of
 
 ONE_HUNDRED = Decimal(100)

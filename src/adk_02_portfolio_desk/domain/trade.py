@@ -4,6 +4,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 from .errors import InvalidTradeError
+from .money import to_cents
 
 TICKER_PATTERN = re.compile(r"[A-Z]{4}\d{1,2}")
 PRICE_MAX_DECIMAL_PLACES = 2
@@ -39,7 +40,7 @@ class Trade:
 
     @property
     def notional(self) -> Decimal:
-        return self.price * self.quantity
+        return to_cents(self.price * self.quantity)
 
 
 def _decimal_places(value: Decimal) -> int:

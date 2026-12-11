@@ -12,6 +12,12 @@ def test_notional_is_price_times_quantity() -> None:
     assert trade.notional == Decimal("3820.00")
 
 
+def test_notional_is_kept_in_cents() -> None:
+    trade = Trade("PETR4", Side.BUY, 100, Decimal("38.2"))
+
+    assert str(trade.notional) == "3820.00"
+
+
 @pytest.mark.parametrize("ticker", ["PETR4", "TAEE11", "BOVA11"])
 def test_accepts_b3_tickers(ticker: str) -> None:
     assert Trade(ticker, Side.BUY, 1, Decimal("10")).ticker == ticker
