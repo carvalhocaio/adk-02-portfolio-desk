@@ -1,17 +1,23 @@
+import asyncio
+from collections.abc import AsyncGenerator
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 
+from google.adk.agents import LlmAgent
 from google.adk.events import Event
+from google.adk.models import LlmRequest, LlmResponse
 from google.adk.sessions import BaseSessionService, DatabaseSessionService
 from google.adk.sessions.state import State
 from google.adk.tools import ToolContext
 
+from adk_02_portfolio_desk.ledger import rebuild_portfolio, user_events
 from adk_02_portfolio_desk.models import PortfolioReport
-from adk_02_portfolio_desk.state import PORTFOLIO_KEY, SCENARIO_KEY
+from adk_02_portfolio_desk.state import PORTFOLIO_KEY, SCENARIO_KEY, load_portfolio
 from adk_02_portfolio_desk.tools import get_positions, record_trade, simulate_trade
 from tests.scripted import (
     APP_NAME,
     USER_ID,
+    ScriptedLlm,
     calls,
     done,
     new_session,
@@ -22,6 +28,7 @@ from tests.scripted import (
 
 PETR4_BUY = {"ticker": "PETR4", "side": "buy", "quantity": 100, "price": 38.2}
 PETR4_SIM_SELL = {"ticker": "PETR4", "side": "sell", "quantity": 50, "price": 41.0}
+VALE3_BUY = {"ticker": "VALE3", "side": "buy", "quantity": 10, "price": 60.15}
 
 
 async def reload(database_url: str, session_id: str | None = None) -> dict[str, Any]:
@@ -140,3 +147,39 @@ async def test_non_json_in_place_mutation_lasts_only_the_current_turn(
 
     assert same_turn == ["PETR4", "VALE3"]
     assert next_turn == ["PETR4"]
+
+
+class GatedLlm(ScriptedLlm):
+    gate: asyncio.Barrier
+
+    async def generate_content_async(
+        self, llm_request: LlmRequest, stream: bool = False
+    ) -> AsyncGenerator[LlmResponse]:
+        if not self.requests:
+            await self.gate.wait()
+        async for response in super().generate_content_async(llm_request, stream):
+            yield response
+
+
+async def test_concurrent_turns_lose_a_user_state_update(
+    session_service: BaseSessionService,
+) -> None:
+    gate = asyncio.Barrier(2)
+    runners = []
+    for trade in (PETR4_BUY, VALE3_BUY):
+        runner = scripted_runner(session_service=session_service)
+        cast(LlmAgent, runner.agent).model = GatedLlm(
+            model="gated", turns=[trades(trade), done()], gate=gate
+        )
+        runners.append(runner)
+    sessions = [await new_session(runner) for runner in runners]
+
+    await asyncio.gather(*map(send, runners, sessions))
+
+    fresh = await session_service.create_session(app_name=APP_NAME, user_id=USER_ID)
+    events = await user_events(session_service, app_name=APP_NAME, user_id=USER_ID)
+    assert len(load_portfolio(fresh.state).positions) == 1
+    assert [p.ticker for p in rebuild_portfolio(events).positions] == [
+        "PETR4",
+        "VALE3",
+    ]
