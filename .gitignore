@@ -24,6 +24,7 @@ htmlcov/
 
 # Database
 *.sqlite3
+.sessions/
 
 # IDE / Editor files
 .idea/

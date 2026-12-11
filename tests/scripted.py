@@ -7,6 +7,7 @@ from google.adk.models import BaseLlm, LlmRequest, LlmResponse
 from google.adk.runners import Runner
 from google.adk.sessions import BaseSessionService, InMemorySessionService
 from google.genai import types
+from pydantic import Field
 
 from adk_02_portfolio_desk.tool_errors import report_tool_error
 from adk_02_portfolio_desk.tools import record_trade
@@ -17,10 +18,12 @@ USER_ID = "caio"
 
 class ScriptedLlm(BaseLlm):
     turns: list[list[types.Part]]
+    requests: list[LlmRequest] = Field(default_factory=list)
 
     async def generate_content_async(
         self, llm_request: LlmRequest, stream: bool = False
     ) -> AsyncGenerator[LlmResponse]:
+        self.requests.append(llm_request)
         yield LlmResponse(content=types.Content(role="model", parts=self.turns.pop(0)))
 
 
